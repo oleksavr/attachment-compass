@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3b4d">
+<meta name="description" content="Attachment Compass: an original, interactive self-reflection quiz that maps how you relate on two dimensions, attachment anxiety and intimacy avoidance.">
+<title>Attachment Compass — Interactive Relationship Style Explorer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%231f3b4d'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23f3e9d2' stroke-width='2'/%3E%3Cpath d='M32 10 L38 32 L32 54 L26 32 Z' fill='%23e8a33d'/%3E%3Cpath d='M32 10 L38 32 L26 32 Z' fill='%23d9534f'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1d2b34; --muted:#5d6b75; --paper:#fbf7ef; --card:#ffffff; --line:#e6dccb;
+  --navy:#1f3b4d; --navy2:#2f5570; --gold:#e8a33d;
+  --secure:#2e9d6b; --anxious:#e08a2b; --avoidant:#3b7fc4; --fearful:#b5548a;
+  --radius:18px; --shadow:0 10px 30px rgba(31,59,77,.10);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:
+  radial-gradient(1200px 600px at 10% -10%, #fff3dc 0%, transparent 60%),
+  radial-gradient(900px 500px at 110% 10%, #e3f0ea 0%, transparent 55%),
+  var(--paper);line-height:1.55;min-height:100vh}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 48px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+header.top{display:flex;align-items:center;gap:12px;padding:6px 0 18px}
+.logo{width:44px;height:44px;flex:none}
+.brand h1{font-size:1.25rem;margin:0;letter-spacing:.2px}
+.brand p{margin:0;color:var(--muted);font-size:.88rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+@media (min-width:640px){.card{padding:32px}}
+.screen[hidden]{display:none}
+.hero{display:grid;gap:18px}
+.hero h2{font-size:1.7rem;line-height:1.2;margin:0}
+@media (min-width:640px){.hero h2{font-size:2.1rem}}
+.lead{font-size:1.05rem;color:#33454f;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.pill{background:#f4ecdc;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;color:#3d4d57}
+.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:600;background:var(--navy);color:#fff;min-height:48px;transition:transform .08s ease,background .15s}
+.btn:active{transform:scale(.97)}
+.btn:hover{background:var(--navy2)}
+.btn.secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:.86rem;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin:0 0 16px;background:#f1e9da;border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-weight:600;color:var(--muted);min-height:44px}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+
+/* quiz */
+.progress{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.bar{flex:1;height:10px;background:#efe6d5;border-radius:999px;overflow:hidden}
+.bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#d9534f);transition:width .25s}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.theme{display:inline-block;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--navy2);background:#e8f0f4;border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.qtext{font-size:1.3rem;line-height:1.35;margin:0 0 20px;min-height:3.2em}
+@media (min-width:640px){.qtext{font-size:1.5rem}}
+.likert{display:grid;gap:9px}
+.likert button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:54px;color:var(--ink);transition:border-color .12s,background .12s,transform .08s}
+.likert button:hover{border-color:var(--navy2)}
+.likert button:active{transform:scale(.99)}
+.likert .dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#f4ecdc;color:var(--navy);flex:none}
+.likert button[aria-checked="true"]{border-color:var(--navy);background:#eef4f7}
+.likert button[aria-checked="true"] .dot{background:var(--navy);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.kbd{margin-top:14px}
+@media (pointer:coarse){.kbd{display:none}}
+
+/* results */
+.result-head{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;border-radius:999px;padding:6px 14px;font-weight:700;color:#fff}
+.result-head h2{margin:4px 0 0;font-size:1.7rem}
+.tagline{margin:0;color:var(--muted)}
+.grid2{display:grid;gap:18px}
+@media (min-width:720px){.grid2{grid-template-columns:1.1fr .9fr;align-items:start}}
+.map{width:100%;height:auto;display:block;background:#fff;border-radius:14px}
+.gauges{display:grid;gap:14px}
+.gauge{display:grid;grid-template-columns:86px 1fr;gap:12px;align-items:center;background:#fbf8f2;border:1px solid var(--line);border-radius:14px;padding:10px}
+.gauge svg{width:86px;height:86px}
+.gauge h4{margin:0;font-size:.98rem}
+.gauge p{margin:2px 0 0;font-size:.84rem;color:var(--muted)}
+.blend{margin:14px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:#fff8ea;border-radius:8px;font-size:.95rem}
+.sections{display:grid;gap:14px;margin-top:20px}
+@media (min-width:720px){.sections{grid-template-columns:1fr 1fr}}
+.sec{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.sec h3{margin:0 0 8px;font-size:1.05rem;display:flex;gap:8px;align-items:center}
+.sec ul{margin:0;padding-left:20px}
+.sec li{margin:4px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;font-size:.92rem;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+details.answers{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff}
+details.answers summary{cursor:pointer;font-weight:600;min-height:32px}
+.answers table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+.answers td{border-top:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.answers td.n{white-space:nowrap;color:var(--muted);width:1%}
+
+/* learn */
+.learn h3{margin-top:22px}
+.learn h3:first-child{margin-top:0}
+.origin-grid{display:grid;gap:12px}
+@media (min-width:640px){.origin-grid{grid-template-columns:1fr 1fr}}
+.origin{border-radius:14px;padding:14px;border:1px solid var(--line)}
+.origin h4{margin:0 0 6px}
+.origin p{margin:0;font-size:.94rem}
+.o-secure{background:#eaf7f0}.o-anxious{background:#fdf2e3}.o-avoidant{background:#e9f1fa}.o-fearful{background:#f8ecf3}
+footer{margin-top:26px;color:var(--muted);font-size:.84rem;text-align:center}
+@media print{
+  body{background:#fff}
+  .no-print,.tabs,.toast,header.top .logo{display:none!important}
+  .card{box-shadow:none;border:0;padding:0}
+  .screen[hidden]{display:none}
+  #learn{display:block!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#1f3b4d"/><circle cx="32" cy="32" r="24" fill="none" stroke="#f3e9d2" stroke-width="2"/><path d="M32 10 L38 32 L32 54 L26 32 Z" fill="#e8a33d"/><path d="M32 10 L38 32 L26 32 Z" fill="#d9534f"/><circle cx="32" cy="32" r="3" fill="#f3e9d2"/></svg>
+    <div class="brand">
+      <h1>Attachment Compass</h1>
+      <p>Interactive Relationship Style Explorer</p>
+    </div>
+  </header>
+
+  <!-- WELCOME -->
+  <main id="welcome" class="screen card hero">
+    <h2>Where does your heart point in close relationships?</h2>
+    <p class="lead">Thirty short reflections on how you handle closeness, reassurance, conflict, space and trust. Your answers place you on a two-dimensional map built from <strong>attachment anxiety</strong> and <strong>intimacy avoidance</strong>, and show which of four broad relationship patterns you lean toward.</p>
+    <div class="pills"><span class="pill">⏱ About 5 minutes</span><span class="pill">🔒 Answers stay in your browser</span><span class="pill">📱 Works on phone &amp; desktop</span></div>
+    <div class="row">
+      <button class="btn" id="startBtn">Start the reflection</button>
+      <button class="btn secondary" id="resumeBtn" hidden>Continue where I left off</button>
+      <button class="btn ghost" id="learnFromWelcome">How it works &amp; origins</button>
+    </div>
+    <p class="note">This is an original educational self-reflection tool, not a clinical or diagnostic assessment. It is inspired by the public scientific framework of attachment theory and is not affiliated with any book, author or publisher.</p>
+  </main>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="screen card" hidden aria-labelledby="qText">
+    <div class="progress">
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="pbar"><i id="pfill"></i></div>
+      <span class="count" id="pcount">1 / 30</span>
+    </div>
+    <span class="theme" id="qTheme"></span>
+    <p class="qtext" id="qText" aria-live="polite"></p>
+    <div class="likert" role="radiogroup" aria-label="How much is this like you?" id="likert"></div>
+    <div class="nav">
+      <button class="btn ghost" id="backBtn">← Back</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <p class="note kbd">Tip: press keys <strong>1–5</strong> to answer, <strong>←</strong> / <strong>→</strong> to move between statements.</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="screen card" hidden>
+    <div class="tabs no-print" role="tablist">
+      <button role="tab" id="tabResults" aria-selected="true" aria-controls="resPanel">Your results</button>
+      <button role="tab" id="tabLearn" aria-selected="false" aria-controls="learnPanel">How it works &amp; origins</button>
+    </div>
+
+    <div id="resPanel" role="tabpanel">
+      <div class="result-head">
+        <span class="badge" id="rBadge"></span>
+        <h2 id="rTitle"></h2>
+        <p class="tagline" id="rTag"></p>
+      </div>
+      <div class="grid2">
+        <figure style="margin:0">
+          <svg class="map" id="map" viewBox="0 0 420 440" role="img" aria-labelledby="mapTitle mapDesc">
+            <title id="mapTitle">Attachment map</title>
+            <desc id="mapDesc"></desc>
+          </svg>
+          <figcaption class="note" style="margin-top:6px">Your position is the dot with the ring. Left = lower anxiety, right = higher anxiety; top = lower avoidance, bottom = higher avoidance.</figcaption>
+        </figure>
+        <div class="gauges" id="gauges"></div>
+      </div>
+      <p class="blend" id="blend" hidden></p>
+
+      <div class="sections">
+        <div class="sec"><h3>🧭 Your core pattern</h3><p id="rCore" style="margin:0"></p></div>
+        <div class="sec"><h3>💪 Strengths you bring</h3><ul id="rStrengths"></ul></div>
+        <div class="sec"><h3>⚡ Common stress triggers</h3><ul id="rTriggers"></ul></div>
+        <div class="sec"><h3>🌱 Growth &amp; communication tips</h3><ul id="rTips"></ul></div>
+      </div>
+
+      <details class="answers">
+        <summary>Review your answers</summary>
+        <table id="answerTable"><tbody></tbody></table>
+      </details>
+
+      <div class="actions no-print">
+        <button class="btn" id="copyBtn">Copy summary</button>
+        <button class="btn secondary" id="printBtn">Print / Save PDF</button>
+        <button class="btn ghost" id="retakeBtn">Retake</button>
+      </div>
+    </div>
+
+    <div id="learnPanel" role="tabpanel" class="learn" hidden></div>
+  </section>
+
+  <!-- LEARN standalone (from welcome) -->
+  <section id="learnOnly" class="screen card" hidden>
+    <div class="learn" id="learnOnlyBody"></div>
+    <div class="row" style="margin-top:20px"><button class="btn" id="backHome">← Back to start</button></div>
+  </section>
+
+  <footer>Attachment Compass · original educational self-reflection tool · not a clinical assessment</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Statements (all original wording) ----------
+   dim: "anx" = attachment anxiety, "avo" = intimacy avoidance
+   dir: +1 agreement raises the dimension, -1 agreement lowers it */
+var ITEMS = [
+ {t:"Reassurance", d:"anx", s:+1, q:"When a partner takes longer than usual to reply, I start wondering whether I did something wrong."},
+ {t:"Closeness",   d:"avo", s:+1, q:"I like keeping a little emotional distance, even from people I care about deeply."},
+ {t:"Trust",       d:"anx", s:-1, q:"I generally trust that a partner cares about me, even on days when they seem distracted."},
+ {t:"Openness",    d:"avo", s:-1, q:"Telling a partner what is really going on inside me comes fairly naturally."},
+ {t:"Conflict",    d:"anx", s:-1, q:"After a disagreement, I can usually stay settled while we find a good moment to talk it through."},
+ {t:"Independence",d:"avo", s:+1, q:"Solving my problems alone feels safer to me than leaning on someone else."},
+ {t:"Distance",    d:"anx", s:+1, q:"A few days apart can leave me questioning whether the relationship is as solid as I thought."},
+ {t:"Closeness",   d:"avo", s:+1, q:"When someone wants to spend a great deal of time together, I start craving more room of my own."},
+ {t:"Reassurance", d:"anx", s:+1, q:"Hearing that I am loved and valued helps me feel settled, and I notice when it has been a while."},
+ {t:"Support",     d:"avo", s:-1, q:"I am glad when a partner turns to me for comfort during a hard stretch."},
+ {t:"Reading signals", d:"anx", s:+1, q:"I tend to study small shifts in a partner's tone for hints that something is off between us."},
+ {t:"Openness",    d:"avo", s:+1, q:"Even in a close relationship, I prefer to keep parts of my inner life private."},
+ {t:"Trust",       d:"anx", s:-1, q:"If a partner needs an evening alone, I can usually accept that without reading anything into it."},
+ {t:"Closeness",   d:"avo", s:-1, q:"Letting a relationship become deeply intertwined feels comfortable to me."},
+ {t:"Conflict",    d:"anx", s:+1, q:"If plans change without much explanation, I am quick to take it personally."},
+ {t:"Commitment",  d:"avo", s:+1, q:"Talking about where a relationship is heading can make me want to pull back a little."},
+ {t:"Fear of loss",d:"anx", s:+1, q:"I worry more than I would like that someone I love might eventually drift away."},
+ {t:"Support",     d:"avo", s:+1, q:"Asking for help when I am struggling feels awkward, so I usually manage on my own."},
+ {t:"Trust",       d:"anx", s:-1, q:"Short periods of distance rarely shake my confidence that the relationship is fine."},
+ {t:"Closeness",   d:"avo", s:-1, q:"Long, unhurried time together with a partner feels good to me rather than confining."},
+ {t:"Reading signals", d:"anx", s:+1, q:"A quiet evening together can feel uneasy if I cannot tell what my partner is thinking."},
+ {t:"Vulnerability", d:"avo", s:-1, q:"I am at ease letting a partner see me when I feel vulnerable."},
+ {t:"Reassurance", d:"anx", s:-1, q:"I rarely need to hear it said out loud to feel sure that I matter to someone I trust."},
+ {t:"Independence",d:"avo", s:+1, q:"Depending on another person tends to feel risky to me rather than comforting."},
+ {t:"Conflict",    d:"anx", s:-1, q:"When a partner seems upset, I rarely assume it has something to do with me."},
+ {t:"Conflict",    d:"avo", s:-1, q:"After tension with a partner, I am comfortable reconnecting soon rather than keeping my distance."},
+ {t:"Trust",       d:"anx", s:-1, q:"I feel confident that I am wanted, even when affection is not shown every single day."},
+ {t:"Openness",    d:"avo", s:-1, q:"I find it easy to tell a partner openly what I need from the relationship."},
+ {t:"Breakups",    d:"anx", s:-1, q:"When a relationship ends, I can usually make sense of it and move forward without long spells of replaying it."},
+ {t:"Vulnerability", d:"avo", s:-1, q:"I am comfortable letting a partner know how much I need them, rather than always appearing self-sufficient."}
+];
+var SCALE = ["Not like me","A little like me","Somewhat like me","Mostly like me","Very much like me"];
+var NEAR = 10; // points from the midpoint treated as "near the middle"
+
+/* ---------- Scoring ---------- */
+function scoreAnswers(ans){
+  var sum = {anx:0, avo:0}, n = {anx:0, avo:0};
+  ITEMS.forEach(function(it,i){
+    var v = ans[i];
+    if(!(v>=1 && v<=5)) return;
+    var c = it.s>0 ? (v-1) : (5-v);   // 0..4
+    sum[it.d]+=c; n[it.d]++;
+  });
+  var anx = n.anx ? sum.anx/(4*n.anx)*100 : 0;
+  var avo = n.avo ? sum.avo/(4*n.avo)*100 : 0;
+  return {anxiety:round1(anx), avoidance:round1(avo), answered:n.anx+n.avo};
+}
+function round1(x){return Math.round(x*10)/10;}
+function classify(anxiety, avoidance){
+  var hiA = anxiety>=50, hiV = avoidance>=50;
+  if(!hiA && !hiV) return "secure";
+  if(hiA && !hiV) return "anxious";
+  if(!hiA && hiV) return "avoidant";
+  return "fearful";
+}
+function securityBalance(anxiety, avoidance){ return round1(100-(anxiety+avoidance)/2); }
+
+var PROFILES = {
+ secure:{
+  name:"Secure", color:"#2e9d6b", badge:"Low anxiety · Low avoidance",
+  tag:"Comfortable with closeness and steady when things get shaky.",
+  core:"You tend to see closeness and independence as compatible. You can lean on a partner and let a partner lean on you, and you usually read ordinary ups and downs without assuming the worst. Conflict feels like a problem to solve together rather than a threat to the bond.",
+  strengths:["You can ask for what you need without a lot of fear or guilt.","You give partners room without feeling rejected by it.","You tend to repair conflict directly and calmly.","Your steadiness often helps others feel safe enough to open up."],
+  triggers:["A partner who repeatedly withdraws or sends mixed signals.","Long stretches of poor communication that never get addressed.","Being pulled into pursue–withdraw cycles you did not start."],
+  tips:["Keep naming needs early, before small frustrations pile up.","When dating someone less secure, be clear and consistent rather than guessing what they need.","Notice when you start accommodating too much to keep the peace.","Offer reassurance in plain words; it costs little and lands well."]
+ },
+ anxious:{
+  name:"Anxious (Preoccupied)", color:"#e08a2b", badge:"High anxiety · Low avoidance",
+  tag:"You value closeness deeply and can be sensitive to signs of distance.",
+  core:"You want real closeness and are usually willing to invest in it. At the same time, uncertainty about a partner's feelings can occupy a lot of your attention, and small changes in contact or tone may feel bigger than they are. You may seek reassurance to settle that worry.",
+  strengths:["You are attentive to a partner's moods and needs.","You are willing to talk about feelings and work on the relationship.","You bring warmth, loyalty and emotional investment.","You notice problems early, which can prompt useful conversations."],
+  triggers:["Delayed replies, cancelled plans or vague messages.","A partner who goes quiet or pulls away during conflict.","Feeling that affection has cooled without knowing why."],
+  tips:["Pause before acting on a worry: write down the story you are telling yourself and one alternative explanation.","Ask for reassurance directly (\"I'd love to hear that we're okay\") instead of testing.","Build routines and friendships outside the relationship so your sense of security has more than one source.","Agree with a partner on simple check-in habits during busy or distant periods."]
+ },
+ avoidant:{
+  name:"Avoidant (Dismissive)", color:"#3b7fc4", badge:"Low anxiety · High avoidance",
+  tag:"You prize self-reliance and may feel crowded when closeness intensifies.",
+  core:"You are comfortable relying on yourself and may feel uneasy when a relationship asks for a lot of emotional sharing or togetherness. You often stay calm on the surface, even when something matters to you, and you may step back when intimacy grows quickly.",
+  strengths:["You stay composed and practical under pressure.","You respect boundaries and give others independence.","You are resourceful and dependable in practical ways.","You are less likely to be swept up in relationship drama."],
+  triggers:["Feeling pressured to share feelings before you are ready.","A partner who wants constant contact or togetherness.","Conflict that feels like criticism of your character."],
+  tips:["Try naming one feeling out loud, even briefly, before changing the subject.","Tell a partner when you need space and when you will come back, so space does not feel like rejection.","Notice moments when you downplay a need; practice stating it as a simple request.","Schedule closeness on purpose (a walk, a shared meal) so it feels chosen rather than imposed."]
+ },
+ fearful:{
+  name:"Anxious-Avoidant (Fearful)", color:"#b5548a", badge:"High anxiety · High avoidance",
+  tag:"You long for closeness, yet closeness can also feel risky.",
+  core:"You may want deep connection while also expecting that getting close could lead to hurt. This can create a push–pull rhythm: moving toward a partner when you feel distant, then pulling away when things become intimate. Both worries, about being left and about being engulfed, can be active at once.",
+  strengths:["You often understand both sides of a relationship struggle.","You can be deeply empathetic and perceptive.","You value authentic connection and notice when it is missing.","Your caution can protect you until trust is earned."],
+  triggers:["A partner becoming more intimate or making commitments.","Sudden distance, silence or unpredictability.","Conflict that brings up old experiences of being hurt."],
+  tips:["Track your push–pull moments: what happened just before you wanted to move closer or step back?","Share the pattern with a trusted partner: \"Sometimes I want closeness and then feel scared of it.\"","Move at a pace that lets trust build gradually instead of all at once.","If these patterns cause real distress, consider talking with a licensed therapist who works with attachment."]
+ }
+};
+
+/* ---------- State ---------- */
+var KEY = "attachmentCompass.v1";
+var state = {answers:new Array(ITEMS.length).fill(null), idx:0, done:false};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s && Array.isArray(s.answers) && s.answers.length===ITEMS.length) state=s; }catch(e){} }
+function clearSaved(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+
+/* ---------- DOM helpers ---------- */
+var $ = function(id){return document.getElementById(id);};
+function show(id){ ["welcome","quiz","results","learnOnly"].forEach(function(s){ $(s).hidden = s!==id; }); window.scrollTo({top:0,behavior:"smooth"}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._h); toast._h=setTimeout(function(){t.classList.remove("show");},2200); }
+
+/* ---------- Learn content (original prose) ---------- */
+var LEARN_HTML = ''
+ + '<h3>Two dials, not four boxes</h3>'
+ + '<p>Researchers who study adult romantic bonds often describe them with two continuous dimensions rather than fixed categories. The first, <strong>attachment anxiety</strong>, reflects how much a person worries about a partner\'s availability, love and commitment. The second, <strong>intimacy avoidance</strong>, reflects how uneasy a person feels relying on others and letting them get emotionally close. Because each dial can sit anywhere from low to high, most people fall somewhere on a spectrum, and the four named patterns are simply the four regions of that map.</p>'
+ + '<div class="origin-grid">'
+ + '<div class="origin o-secure"><h4>Lower anxiety, lower avoidance → Secure</h4><p>Closeness feels welcome, and doubts about being loved stay relatively quiet.</p></div>'
+ + '<div class="origin o-anxious"><h4>Higher anxiety, low avoidance → Anxious</h4><p>Closeness is wanted strongly, and uncertainty about a partner\'s feelings is felt keenly.</p></div>'
+ + '<div class="origin o-avoidant"><h4>Lower anxiety, higher avoidance → Avoidant</h4><p>Self-reliance is prized, and too much emotional closeness can feel confining.</p></div>'
+ + '<div class="origin o-fearful"><h4>Higher anxiety, higher avoidance → Anxious-Avoidant</h4><p>Connection is longed for, yet getting close can also feel unsafe, which can produce a push–pull rhythm.</p></div>'
+ + '</div>'
+ + '<h3>How your scores are calculated</h3>'
+ + '<p>Each statement is answered on a five-point scale from “Not like me” to “Very much like me.” Fifteen statements relate to anxiety and fifteen to avoidance. Some statements are worded in the opposite direction (for example, a statement about trusting a partner easily), so agreeing with them lowers that dimension. Each dimension is converted to a 0–100 score, and the midpoint of 50 divides lower from higher. If a score lands within '+NEAR+' points of the middle, your result notes that you are close to a neighbouring pattern.</p>'
+ + '<h3>Where the ideas come from</h3>'
+ + '<p>Attachment theory began with the British psychiatrist and psychoanalyst <strong>John Bowlby</strong>, who argued that humans are built to seek closeness with a few trusted figures, especially when frightened or distressed. The developmental psychologist <strong>Mary Ainsworth</strong> brought these ideas into the laboratory with a structured series of brief separations and reunions between infants and caregivers, often called the Strange Situation. Watching how babies reacted when the caregiver left and came back, she described three main patterns:</p>'
+ + '<div class="origin-grid">'
+ + '<div class="origin o-secure"><h4>Secure infants</h4><p>They were upset when the caregiver left, welcomed her return, calmed down with contact, and soon went back to exploring and playing.</p></div>'
+ + '<div class="origin o-anxious"><h4>Anxious (ambivalent) infants</h4><p>They became very distressed at separation and were hard to soothe afterward, sometimes wanting contact while also showing anger or resistance.</p></div>'
+ + '<div class="origin o-avoidant"><h4>Avoidant infants</h4><p>They seemed unbothered when left and ignored or turned away from the caregiver on her return.</p></div>'
+ + '<div class="origin o-fearful"><h4>A later addition: disorganized</h4><p>Later researchers described a fourth infant pattern marked by contradictory or confused behaviour toward the caregiver.</p></div>'
+ + '</div>'
+ + '<p>One striking finding about the avoidant infants is that their calm appearance was misleading. Physiological measurements showed that their heart rates rose during separation about as much as those of openly upset babies, and stress-hormone (cortisol) levels were elevated too. In other words, the distress was present but hidden, a pattern that adult researchers later compared with adults who downplay their need for others.</p>'
+ + '<p>In the 1980s, researchers such as Cindy Hazan and Phillip Shaver suggested that similar patterns appear in adult romantic love. Later work, including studies by Kim Bartholomew and by Kelly Brennan, Chris Fraley and others, organised adult attachment along the two dimensions used in this app.</p>'
+ + '<h3>A note on using this tool</h3>'
+ + '<p>Attachment Compass is an original educational self-reflection exercise. Its statements were written for this app; it is not a validated psychological instrument and cannot diagnose anything. Attachment patterns can shift with different partners, life stages and personal growth, so treat your result as a starting point for reflection or conversation, not a label. If relationship worries are causing significant distress, a licensed mental-health professional can help.</p>';
+
+/* ---------- Quiz rendering ---------- */
+function renderQuestion(){
+  var i = state.idx, it = ITEMS[i];
+  $("qTheme").textContent = it.t;
+  $("qText").textContent = it.q;
+  var box = $("likert"); box.innerHTML = "";
+  SCALE.forEach(function(lbl,k){
+    var v = k+1;
+    var b = document.createElement("button");
+    b.type="button"; b.setAttribute("role","radio");
+    b.setAttribute("aria-checked", state.answers[i]===v ? "true":"false");
+    b.innerHTML = '<span class="dot" aria-hidden="true">'+v+'</span><span>'+esc(lbl)+'</span>';
+    b.addEventListener("click", function(){ choose(v); });
+    box.appendChild(b);
+  });
+  var answered = state.answers.filter(function(a){return a!==null;}).length;
+  $("pfill").style.width = (answered/ITEMS.length*100)+"%";
+  $("pbar").setAttribute("aria-valuemax", ITEMS.length);
+  $("pbar").setAttribute("aria-valuenow", answered);
+  $("pcount").textContent = (i+1)+" / "+ITEMS.length;
+  $("backBtn").disabled = i===0;
+  var last = i===ITEMS.length-1;
+  $("nextBtn").textContent = last ? "See my results" : "Next →";
+  $("nextBtn").disabled = state.answers[i]===null;
+}
+var advanceTimer=null;
+function choose(v){
+  state.answers[state.idx]=v; save();
+  Array.prototype.forEach.call($("likert").children, function(b,k){ b.setAttribute("aria-checked", k+1===v?"true":"false"); });
+  $("nextBtn").disabled=false;
+  var answered = state.answers.filter(function(a){return a!==null;}).length;
+  $("pfill").style.width=(answered/ITEMS.length*100)+"%";
+  $("pbar").setAttribute("aria-valuenow", answered);
+  clearTimeout(advanceTimer);
+  if(state.idx < ITEMS.length-1){ advanceTimer=setTimeout(next, 320); }
+}
+function next(){
+  clearTimeout(advanceTimer);
+  if(state.answers[state.idx]===null) return;
+  if(state.idx < ITEMS.length-1){ state.idx++; save(); renderQuestion(); }
+  else {
+    var missing = state.answers.indexOf(null);
+    if(missing!==-1){ state.idx=missing; renderQuestion(); toast("Please answer statement "+(missing+1)); return; }
+    state.done=true; save(); renderResults(); show("results");
+  }
+}
+function back(){ clearTimeout(advanceTimer); if(state.idx>0){ state.idx--; save(); renderQuestion(); } }
+
+document.addEventListener("keydown", function(e){
+  if($("quiz").hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(/^[1-5]$/.test(e.key)){ choose(+e.key); e.preventDefault(); }
+  else if(e.key==="ArrowLeft"){ back(); e.preventDefault(); }
+  else if(e.key==="ArrowRight" || e.key==="Enter"){ if(document.activeElement && document.activeElement.tagName==="BUTTON" && e.key==="Enter" && !$("likert").contains(document.activeElement)) return; next(); e.preventDefault(); }
+});
+
+/* ---------- Results ---------- */
+function levelWord(x){ return x<35 ? "Low" : x<50 ? "Moderately low" : x<65 ? "Moderately high" : "High"; }
+
+function gaugeSVG(value, color){
+  var r=34, c=2*Math.PI*r, off=c*(1-value/100);
+  return '<svg viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="'+r+'" fill="none" stroke="#ece3d2" stroke-width="9"/>'
+   + '<circle cx="43" cy="43" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c.toFixed(2)+'" stroke-dashoffset="'+off.toFixed(2)+'" transform="rotate(-90 43 43)"/>'
+   + '<text x="43" y="48" text-anchor="middle" font-size="17" font-weight="700" fill="#1d2b34">'+Math.round(value)+'</text></svg>';
+}
+
+function drawMap(anx, avo, key){
+  var L=58, T=50, S=320; // plot box
+  var X=function(a){return L + a/100*S;};
+  var Y=function(v){return T + v/100*S;};
+  var mid=50, mx=X(mid), my=Y(mid);
+  var p=PROFILES;
+  var s='';
+  s+='<rect x="'+L+'" y="'+T+'" width="'+(S/2)+'" height="'+(S/2)+'" fill="'+p.secure.color+'" opacity=".16"/>';
+  s+='<rect x="'+mx+'" y="'+T+'" width="'+(S/2)+'" height="'+(S/2)+'" fill="'+p.anxious.color+'" opacity=".16"/>';
+  s+='<rect x="'+L+'" y="'+my+'" width="'+(S/2)+'" height="'+(S/2)+'" fill="'+p.avoidant.color+'" opacity=".16"/>';
+  s+='<rect x="'+mx+'" y="'+my+'" width="'+(S/2)+'" height="'+(S/2)+'" fill="'+p.fearful.color+'" opacity=".16"/>';
+  // grid
+  for(var g=0; g<=100; g+=25){
+    s+='<line x1="'+X(g)+'" y1="'+T+'" x2="'+X(g)+'" y2="'+(T+S)+'" stroke="#fff" stroke-width="1" opacity=".7"/>';
+    s+='<line x1="'+L+'" y1="'+Y(g)+'" x2="'+(L+S)+'" y2="'+Y(g)+'" stroke="#fff" stroke-width="1" opacity=".7"/>';
+  }
+  s+='<rect x="'+L+'" y="'+T+'" width="'+S+'" height="'+S+'" fill="none" stroke="#c9bda8" stroke-width="1.5"/>';
+  s+='<line x1="'+mx+'" y1="'+T+'" x2="'+mx+'" y2="'+(T+S)+'" stroke="#6b7a84" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s+='<line x1="'+L+'" y1="'+my+'" x2="'+(L+S)+'" y2="'+my+'" stroke="#6b7a84" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  // quadrant labels
+  function lab(x,y,txt,col){ return '<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="700" fill="'+col+'">'+txt+'</text>'; }
+  s+=lab(X(25), T-10, "Secure", "#1f7a51");
+  s+=lab(X(75), T-10, "Anxious", "#a9631a");
+  s+=lab(X(25), T+S+18, "Avoidant", "#2a629c");
+  s+=lab(X(75), T+S+18, "Anxious-Avoidant", "#8c3d6a");
+  // axis titles
+  s+='<text x="'+(L+S/2)+'" y="'+(T+S+62)+'" text-anchor="middle" font-size="13" font-weight="600" fill="#1f3b4d">Attachment anxiety →</text>';
+  s+='<text x="'+L+'" y="'+(T+S+40)+'" text-anchor="start" font-size="11" fill="#5d6b75">Low</text>';
+  s+='<text x="'+(L+S)+'" y="'+(T+S+40)+'" text-anchor="end" font-size="11" fill="#5d6b75">High</text>';
+  s+='<text transform="translate('+(L-34)+' '+(T+S/2)+') rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="#1f3b4d">Intimacy avoidance →</text>';
+  s+='<text x="'+(L-8)+'" y="'+(T+12)+'" text-anchor="end" font-size="11" fill="#5d6b75">Low</text>';
+  s+='<text x="'+(L-8)+'" y="'+(T+S)+'" text-anchor="end" font-size="11" fill="#5d6b75">High</text>';
+  // point
+  var px=X(anx), py=Y(avo), col=p[key].color;
+  s+='<line x1="'+px+'" y1="'+T+'" x2="'+px+'" y2="'+(T+S)+'" stroke="'+col+'" stroke-width="1" opacity=".55"/>';
+  s+='<line x1="'+L+'" y1="'+py+'" x2="'+(L+S)+'" y2="'+py+'" stroke="'+col+'" stroke-width="1" opacity=".55"/>';
+  s+='<circle cx="'+px+'" cy="'+py+'" r="15" fill="'+col+'" opacity=".22"><animate attributeName="r" from="9" to="17" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" from=".35" to="0" dur="1.6s" repeatCount="indefinite"/></circle>';
+  s+='<circle cx="'+px+'" cy="'+py+'" r="8" fill="'+col+'" stroke="#fff" stroke-width="3"/>';
+  var txt="You ("+Math.round(anx)+", "+Math.round(avo)+")";
+  var tw=txt.length*6.6+10;
+  var right = px < L+S/2;           // label sits toward the centre side
+  var lx = right ? px+14 : px-14, anchor = right ? "start":"end";
+  var below = avo < 50;          // keep clear of the quadrant names at the top
+  var ly = below ? py+26 : py-14;
+  var rx = right ? lx-5 : lx-tw+5;
+  s+='<rect x="'+rx+'" y="'+(ly-13)+'" width="'+tw+'" height="18" rx="5" fill="#fff" opacity=".85"/>';
+  s+='<text x="'+lx+'" y="'+ly+'" text-anchor="'+anchor+'" font-size="12" font-weight="700" fill="#1d2b34" paint-order="stroke" stroke="#fff" stroke-width="3">You ('+Math.round(anx)+', '+Math.round(avo)+')</text>';
+  $("map").innerHTML = '<title id="mapTitle">Attachment map</title><desc id="mapDesc">Anxiety '+Math.round(anx)+' of 100, avoidance '+Math.round(avo)+' of 100, in the '+p[key].name+' region.</desc>' + s;
+}
+
+var lastSummary = "";
+function renderResults(){
+  var sc = scoreAnswers(state.answers);
+  var key = classify(sc.anxiety, sc.avoidance), P = PROFILES[key];
+  $("rBadge").textContent = P.badge; $("rBadge").style.background = P.color;
+  $("rTitle").textContent = "Your pattern: " + P.name;
+  $("rTag").textContent = P.tag;
+  drawMap(sc.anxiety, sc.avoidance, key);
+  var sec = securityBalance(sc.anxiety, sc.avoidance);
+  $("gauges").innerHTML =
+    '<div class="gauge">'+gaugeSVG(sc.anxiety,"#e08a2b")+'<div><h4>Attachment anxiety: '+sc.anxiety+'</h4><p>'+levelWord(sc.anxiety)+' · worry about a partner\'s love and availability</p></div></div>'
+   +'<div class="gauge">'+gaugeSVG(sc.avoidance,"#3b7fc4")+'<div><h4>Intimacy avoidance: '+sc.avoidance+'</h4><p>'+levelWord(sc.avoidance)+' · discomfort with closeness and relying on others</p></div></div>'
+   +'<div class="gauge">'+gaugeSVG(sec,"#2e9d6b")+'<div><h4>Security balance: '+sec+'</h4><p>Higher means closer to the low-anxiety, low-avoidance corner</p></div></div>';
+
+  // near-boundary note
+  var nearA = Math.abs(sc.anxiety-50)<=NEAR, nearV = Math.abs(sc.avoidance-50)<=NEAR;
+  var nb = $("blend");
+  if(nearA || nearV){
+    var others=[];
+    if(nearA) others.push(PROFILES[classify(sc.anxiety>=50?49:50, sc.avoidance)].name);
+    if(nearV) others.push(PROFILES[classify(sc.anxiety, sc.avoidance>=50?49:50)].name);
+    if(nearA && nearV) others.push(PROFILES[classify(sc.anxiety>=50?49:50, sc.avoidance>=50?49:50)].name);
+    nb.hidden=false;
+    nb.textContent = "Your position sits close to the middle on "+(nearA&&nearV?"both dimensions":nearA?"anxiety":"avoidance")+". Many people blend patterns, so you may also recognise parts of: "+others.join(", ")+".";
+  } else nb.hidden=true;
+
+  $("rCore").textContent = P.core;
+  function fill(id, arr){ $(id).innerHTML = arr.map(function(x){return "<li>"+esc(x)+"</li>";}).join(""); }
+  fill("rStrengths", P.strengths); fill("rTriggers", P.triggers); fill("rTips", P.tips);
+
+  $("answerTable").querySelector("tbody").innerHTML = ITEMS.map(function(it,i){
+    return '<tr><td class="n">'+(i+1)+'.</td><td>'+esc(it.q)+'</td><td class="n">'+esc(SCALE[state.answers[i]-1]||"—")+'</td></tr>';
+  }).join("");
+
+  lastSummary = "Attachment Compass — my result\n"
+    + "Pattern: "+P.name+"\n"
+    + "Attachment anxiety: "+sc.anxiety+" / 100 ("+levelWord(sc.anxiety)+")\n"
+    + "Intimacy avoidance: "+sc.avoidance+" / 100 ("+levelWord(sc.avoidance)+")\n"
+    + "Security balance: "+sec+" / 100\n\n"
+    + P.core+"\n\nGrowth tips:\n- "+P.tips.join("\n- ")
+    + "\n\nEducational self-reflection only, not a clinical assessment.";
+  selectTab("results");
+}
+
+function selectTab(which){
+  var r = which==="results";
+  $("tabResults").setAttribute("aria-selected", r?"true":"false");
+  $("tabLearn").setAttribute("aria-selected", r?"false":"true");
+  $("resPanel").hidden = !r; $("learnPanel").hidden = r;
+}
+
+/* ---------- Wiring ---------- */
+function startFresh(){ state={answers:new Array(ITEMS.length).fill(null), idx:0, done:false}; save(); renderQuestion(); show("quiz"); }
+function refreshWelcome(){
+  var any = state.answers.some(function(a){return a!==null;});
+  $("resumeBtn").hidden = !any;
+  $("resumeBtn").textContent = state.done ? "View my last results" : "Continue where I left off";
+  $("startBtn").textContent = any ? "Start over" : "Start the reflection";
+}
+
+$("startBtn").addEventListener("click", startFresh);
+$("resumeBtn").addEventListener("click", function(){
+  if(state.done && state.answers.indexOf(null)===-1){ renderResults(); show("results"); }
+  else { var m=state.answers.indexOf(null); state.idx = m===-1 ? state.idx : Math.min(state.idx, m); if(state.answers[state.idx]!==null && m!==-1) state.idx=m; renderQuestion(); show("quiz"); }
+});
+$("learnFromWelcome").addEventListener("click", function(){ show("learnOnly"); });
+$("backHome").addEventListener("click", function(){ refreshWelcome(); show("welcome"); });
+$("backBtn").addEventListener("click", back);
+$("nextBtn").addEventListener("click", next);
+$("tabResults").addEventListener("click", function(){ selectTab("results"); });
+$("tabLearn").addEventListener("click", function(){ selectTab("learn"); });
+$("printBtn").addEventListener("click", function(){ window.print(); });
+$("retakeBtn").addEventListener("click", function(){ if(confirm("Start the reflection again? Your current answers will be cleared.")) startFresh(); });
+$("copyBtn").addEventListener("click", function(){
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=lastSummary; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast("Summary copied");}catch(e){toast("Copy not available");} document.body.removeChild(ta); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(lastSummary).then(function(){toast("Summary copied");}, fallback); } else fallback();
+});
+
+$("learnPanel").innerHTML = LEARN_HTML;
+$("learnOnlyBody").innerHTML = '<h2 style="margin-top:0">How It Works &amp; Origins</h2>' + LEARN_HTML;
+
+load();
+refreshWelcome();
+if(location.hash==="#learn"){ show("learnOnly"); }
+
+/* expose for testing */
+window.AttachmentCompass = {ITEMS:ITEMS, scoreAnswers:scoreAnswers, classify:classify, securityBalance:securityBalance};
+})();
+</script>
+</body>
+</html>
